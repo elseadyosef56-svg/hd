@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>YST PRO ELITE</title>
+
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#F2F2F7">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/2693/2693507.png">
+
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+    <!-- IDENTITY SCREEN -->
+    <div id="identityScreen" class="install-gate" style="display: none; background: var(--bg-body);">
+        <div class="install-box">
+            <span style="font-size: 3rem;">🌟</span>
+            <h2 style="margin: 20px 0;">أهلاً بك في النخبة</h2>
+            <p style="opacity: 0.6;">اكتب اسمك ليبدأ تطبيقك الشخصي</p>
+            <input type="text" id="userNameInput" class="input" placeholder="مثلاً: يوسف"
+                style="text-align: center; background: #eee;">
+            <button class="btn-prime" style="width: 100%; margin-top: 20px;" onclick="setUserName()">ابدأ الآن</button>
+        </div>
+    </div>
+
+    <!-- MISSION OVERLAY -->
+    <div id="missionOverlay" class="mission-overlay">
+        <div class="mission-timer" id="missionTime">00:00</div>
+        <div class="mission-title" id="missionTitle">اسم المهمة</div>
+        <p style="opacity: 0.5; margin-top: 40px;">وضع التركيز نشط حالياً</p>
+        <button class="btn-prime" style="background: var(--danger); margin-top: 50px;" onclick="stopMission()">إنهاء
+            المهمة</button>
+    </div>
+
+    <!-- FULL PAGE ALARM -->
+    <div id="fullPageAlert" class="full-alert">
+        <span style="font-size: 5rem; margin-bottom: 20px;">⏰</span>
+        <h1 style="margin: 0;">حان الوقت!</h1>
+        <h2 id="alertTaskName" style="margin: 10px 0 40px; opacity: 0.9;">مهمة عاجلة</h2>
+        <button class="btn-prime" style="background: white; color: var(--danger); width: 200px;"
+            onclick="stopAlert()">حسناً، تم</button>
+    </div>
+
+    <!-- INSTALL GATE -->
+    <div id="installGate" class="install-gate">
+        <div class="install-box">
+            <span style="font-size: 4rem;">📲</span>
+            <h2>ثبّت التطبيق الاحترافي</h2>
+            <p style="opacity: 0.7; line-height: 1.6;">استخدم التطبيق كنسخة أصلية على هاتفك لتعمل الإشعارات والأصوات في
+                الخلفية بشكل مستقل.</p>
+            <button class="btn-prime" style="width: 100%; margin-top: 15px;" onclick="triggerInstall()">تثبيت
+                الآن</button>
+            <div onclick="this.parentElement.parentElement.style.display='none'"
+                style="margin-top: 15px; opacity: 0.5; cursor: pointer; font-weight: bold;">لاحقاً</div>
+        </div>
+    </div>
+
+    <!-- MAIN APP CONTENT -->
+    <header style="padding: 60px 25px 20px;">
+        <div id="headerGreeting" style="font-size: 1.8rem; font-weight: 900;">أهلاً بك</div>
+        <div id="headerStatus" style="font-size: 0.85rem; color: var(--text-sub); font-weight: bold;">جاري التحميل...
+        </div>
+        <div onclick="toggleTheme()"
+            style="position: absolute; top: 65px; left: 25px; font-size: 1.5rem; cursor: pointer; opacity: 0.7;">🌓
+        </div>
+    </header>
+
+    <div class="page active" id="home">
+        <div id="tasksContainer" style="margin-top: 20px;"></div>
+    </div>
+
+    <div class="page" id="settings">
+        <h2 style="margin-top: 0;">الإعدادات</h2>
+        <div style="background: var(--bg-card); border-radius: 25px; padding: 20px; box-shadow: var(--shadow);">
+            <div style="display: flex; justify-content: space-between; padding: 15px 0; border-bottom: 1px solid #eee;"
+                onclick="localStorage.clear(); location.reload();">
+                <span>مسح البيانات وإعادة الضبط</span>
+                <span>🗑️</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; padding: 15px 0;">
+                <span>إشعارات النظام</span>
+                <span id="notifStatus" style="color: var(--success); font-weight: bold;">نشط ✅</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- NAV DOCK -->
+    <nav class="nav-dock">
+        <div class="nav-item active" data-page="home" onclick="navigate('home')">
+            <span style="font-size: 1.6rem;">🏠</span>
+            <div style="font-size: 0.65rem; font-weight: bold;">الرئيسية</div>
+        </div>
+        <div class="add-fab" onclick="openModal()">＋</div>
+        <div class="nav-item" data-page="settings" onclick="navigate('settings')">
+            <span style="font-size: 1.6rem;">⚙️</span>
+            <div style="font-size: 0.65rem; font-weight: bold;">الإعدادات</div>
+        </div>
+    </nav>
+
+    <!-- ADD TASK MODAL -->
+    <div id="addModal" class="overlay" style="display: none; align-items: flex-end;">
+        <div class="modal" style="border-radius: 40px 40px 0 0; width: 100%; max-width: none;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 25px;">
+                <h2 style="margin: 0;">إضافة مهمة محددة</h2>
+                <div onclick="closeModal()" style="font-size: 1.5rem; opacity: 0.3;">✕</div>
+            </div>
+
+            <input type="text" id="taskTitle" class="input" placeholder="ما هي المهمة القادمة؟"
+                style="background: var(--bg-body); padding: 20px;">
+
+            <div style="display: flex; gap: 10px; margin-top: 15px;">
+                <input type="time" id="taskTime" class="input" style="flex: 1; background: var(--bg-body);">
+                <select id="taskPrio" class="input" style="flex: 1; background: var(--bg-body);">
+                    <option value="med">متوسطة</option>
+                    <option value="high">عالية جداً 🔥</option>
+                </select>
+            </div>
+
+            <div style="margin-top: 15px;">
+                <label
+                    style="font-size: 0.8rem; font-weight: 800; color: var(--text-sub); display: block; margin-bottom: 5px;">صوت
+                    التنبيه</label>
+                <select id="taskSound" class="input" style="background: var(--bg-body);">
+                    <option value="classic">كلاسيكي 🔔</option>
+                    <option value="zen">هادئ ✨</option>
+                    <option value="alert">إنذار قوي 🚨</option>
+                    <option value="hero">بطل 🦸‍♂️</option>
+                    <option value="vibes">إيقاع 🎵</option>
+                </select>
+            </div>
+
+            <button class="btn-prime" style="width: 100%; margin-top: 25px; padding: 20px; border-radius: 20px;"
+                onclick="saveTask()">حفظ المهة في الذاكرة</button>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
